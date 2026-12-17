@@ -1,4 +1,9 @@
 function love.load()
+    love.graphics.setDefaultFilter("nearest", "nearest")
+    santaImage = love.graphics.newImage("images/santa.png")
+    house1 = love.graphics.newImage("images/house1.png")
+    house2 = love.graphics.newImage("images/house2.png")
+    house3 = love.graphics.newImage("images/house3.png")
     santa = {
         gravity = 1000,
         velocity = 0,
@@ -21,8 +26,25 @@ function love.load()
         x = 0,
         y = 720 - 100
     }
+    houses = {
+        list = {},
+        timer = 0,
+        spawnInterval = 3,
+        speed = pipe.speed * 0.25
+    }
+    houseImages = {
+        house1,
+        house2,
+        house3
+    }
     score = 0
     gameOver = false
+    spawnHouse()
+    houses.list[1].x = 100
+    spawnHouse()
+    houses.list[2].x = 500
+    spawnHouse()
+    houses.list[3].x = 900
 end
 
 function love.update(dt)
@@ -68,18 +90,33 @@ function love.update(dt)
             gameOver = true
         end
     end
+    houses.timer = houses.timer + dt
+    if houses.timer >= houses.spawnInterval then
+        spawnHouse()
+        houses.timer = 0
+    end
+    for i = #houses.list, 1, -1 do
+        local h = houses.list[i]
+        h.x = h.x - houses.speed * dt
+        if h.x + h.width < 0 then
+            table.remove(houses.list, i)
+        end
+    end
 end
 
 function love.draw()
     love.graphics.setBackgroundColor(0.5, 0.8, 1)
-    love.graphics.setColor(1, 0.2, 0.2)
-    love.graphics.rectangle("fill", santa.x, santa.y, santa.width, santa.height)
-    love.graphics.setColor(0.1, 0.7, 0.2)
+    love.graphics.draw(santaImage, santa.x, santa.y, 0, 3, 3)
+    love.graphics.setColor(1, 1, 1)
+    for _, h in ipairs(houses.list) do
+        love.graphics.draw(h.image, h.x, h.y, 0, h.scale, h.scale)
+    end
+    love.graphics.setColor(0.91, 0.345, 0.22)
     for _, p in ipairs(pipe.list) do
         love.graphics.rectangle("fill", p.x, 0, pipe.width, p.gapY - pipe.gap / 2)
         love.graphics.rectangle("fill", p.x, p.gapY + pipe.gap / 2, pipe.width, 720 - ground.height - (p.gapY + pipe.gap / 2))
     end
-    love.graphics.setColor(0.6, 0.35, 0.1)
+    love.graphics.setColor(0.922,0.933, 1)
     love.graphics.rectangle("fill", ground.x, ground.y, ground.width, ground.height)
     love.graphics.setColor(1, 1, 1)
     love.graphics.printf("Score: " .. score, 0, 30, 1280, "center")
@@ -112,5 +149,20 @@ function spawnPipe()
         x = 1280,
         gapY = gapY,
         scored = false
+    })
+end
+
+function spawnHouse()
+    local houseImage = houseImages[love.math.random(1, #houseImages)]
+    local scale = 4
+    local width = houseImage:getWidth() * scale
+    local height = houseImage:getHeight() * scale
+    table.insert(houses.list, {
+        image = houseImage,
+        x = 1280,
+        y = ground.y - height,
+        width = width,
+        height = height,
+        scale = scale
     })
 end
