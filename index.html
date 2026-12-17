@@ -67,7 +67,7 @@ html, body
 <div id="wrapper">
 	<h1 id="title">Flappy Santa</h1>
 	<div id="main">
-		<center style="margin-bottom:10px">Flappy bird but you're Santa! :D</center>
+		<center style="margin-bottom:10px">Flappy bird but it's Santa! :D</center>
 		<center><canvas id="canvas" width="1280" height="720" style="max-width:100%;background:#000;vertical-align:middle"></canvas></center>
 	</div>
 </div>
@@ -113,7 +113,7 @@ var DoLoad = function()
 {
 	Msg(TXT.LOAD);
 	var xhr = new XMLHttpRequest();
-	xhr.open('GET', 'Flappy Santa.js');
+	xhr.open('GET', 'index.js');
 	xhr.onprogress = function(e)
 	{
 		if (!e.lengthComputable || ctx.pCnt++ < 5) return;
